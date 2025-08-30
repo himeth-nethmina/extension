@@ -1,13 +1,13 @@
 chrome.runtime.onMessage.addListener((request, sender, sendResponse) => {
   if (request.action === "loadData") {
-    chrome.storage.local.get(["userProfile"], (result) => {
+    chrome.storage.local.get(["extractedData"], (result) => {
       if (chrome.runtime.lastError) {
         console.error("Error loading data in background:", chrome.runtime.lastError);
         sendResponse({ data: null, error: chrome.runtime.lastError.message });
       } else {
-        if (result.userProfile) {
+        if (result.extractedData) {
           try {
-            const parsedValue = JSON.parse(result.userProfile);
+            const parsedValue = JSON.parse(result.extractedData);
             console.log("Background: Sending data to content script:", parsedValue);
             sendResponse({ data: parsedValue });
           } catch (e) {
@@ -15,7 +15,7 @@ chrome.runtime.onMessage.addListener((request, sender, sendResponse) => {
             sendResponse({ data: null, error: "Error parsing JSON" });
           }
         } else {
-          console.log("Background: No userProfile found in storage.");
+          console.log("Background: No extractedData found in storage.");
           sendResponse({ data: null });
         }
       }

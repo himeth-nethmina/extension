@@ -43,30 +43,19 @@ function mapForms(userData) {
       const fieldPlaceholder = inputField.placeholder ? inputField.placeholder.toLowerCase() : "";
       let mappedValue = null;
 
-      if (fieldName.includes("firstname") || fieldId.includes("firstname") || fieldPlaceholder.includes("firstname") ||
-          fieldName.includes("first_name") || fieldId.includes("first_name") || fieldPlaceholder.includes("first_name") ||
-          fieldName.includes("fname") || fieldId.includes("fname") || fieldPlaceholder.includes("fname")) {
-        mappedValue = userData.firstName;
-      } else if (fieldName.includes("lastname") || fieldId.includes("lastname") || fieldPlaceholder.includes("lastname") ||
-                 fieldName.includes("last_name") || fieldId.includes("last_name") || fieldPlaceholder.includes("last_name") ||
-                 fieldName.includes("lname") || fieldId.includes("lname") || fieldPlaceholder.includes("lname")) {
-        mappedValue = userData.lastName;
-      } else if (fieldName.includes("email") || fieldId.includes("email") || fieldPlaceholder.includes("email") ||
-                 fieldName.includes("e-mail") || fieldId.includes("e-mail") || fieldPlaceholder.includes("e-mail")) {
-        mappedValue = userData.email;
-      } else if (fieldName.includes("address") || fieldId.includes("address") || fieldPlaceholder.includes("address")) {
-        mappedValue = userData.address;
-      } else if (fieldName.includes("city") || fieldId.includes("city") || fieldPlaceholder.includes("city")) {
-        mappedValue = userData.city;
+      for (const key in userData) {
+        if (fieldName.includes(key.toLowerCase()) || fieldId.includes(key.toLowerCase()) || fieldPlaceholder.includes(key.toLowerCase())) {
+          mappedValue = userData[key];
+          break;
+        }
       }
-      // Add more rules here if needed for other common fields
 
       if (mappedValue !== null) {
         console.log(`    Input #${inputIndex + 1}:`, inputField, `maps to data: "${mappedValue}"`);
         if (inputField.tagName.toLowerCase() === 'input' || inputField.tagName.toLowerCase() === 'textarea') {
           inputField.value = mappedValue;
           console.log("Filled field:", inputField, "with data:", mappedValue);
-          
+
           // Dispatch events
           inputField.dispatchEvent(new Event('input', { bubbles: true }));
           inputField.dispatchEvent(new Event('change', { bubbles: true }));

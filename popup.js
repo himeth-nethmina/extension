@@ -11,9 +11,9 @@ document.addEventListener("DOMContentLoaded", () => {
 
   function loadAndDisplayData() {
     if (typeof loadData === 'function') {
-      loadData("userProfile", (data) => {
+      loadData("extractedData", (data) => {
         if (data) {
-          console.log("Loaded user profile from storage:", data);
+          console.log("Loaded extracted data from storage:", data);
           firstNameInput.value = data.firstName || '';
           lastNameInput.value = data.lastName || '';
           emailInput.value = data.email || '';
@@ -22,7 +22,7 @@ document.addEventListener("DOMContentLoaded", () => {
           statusMessage.textContent = "Data loaded.";
           setTimeout(() => { statusMessage.textContent = ''; }, 2000);
         } else {
-          console.log("No user profile found in storage.");
+          console.log("No extracted data found in storage.");
           statusMessage.textContent = "No saved data found.";
           setTimeout(() => { statusMessage.textContent = ''; }, 2000);
         }
@@ -44,7 +44,7 @@ document.addEventListener("DOMContentLoaded", () => {
       };
 
       if (typeof saveData === 'function') {
-        saveData("userProfile", newData);
+        saveData("extractedData", newData);
         statusMessage.textContent = 'Data saved!';
         console.log("Data saved:", newData);
         setTimeout(() => { statusMessage.textContent = ''; }, 3000);
@@ -59,4 +59,41 @@ document.addEventListener("DOMContentLoaded", () => {
 
   // Initial load of data when popup opens
   loadAndDisplayData();
+
+  const uploadInput = document.getElementById('uploadInput');
+  const extractButton = document.getElementById('extractButton');
+  const ocrStatus = document.getElementById('ocrStatus');
+  const ocrResult = document.getElementById('ocrResult');
+
+  if (extractButton) {
+    extractButton.addEventListener('click', () => {
+      const file = uploadInput.files[0];
+      if (!file) {
+        ocrStatus.textContent = 'Please select a file first.';
+        return;
+      }
+
+      ocrStatus.textContent = 'Extracting text...';
+      Tesseract.recognize(
+        file,
+        'eng',
+        {
+          logger: m => console.log(m)
+        }
+      ).then(({ data: { text } }) => {
+        ocrStatus.textContent = 'Extraction complete.';
+        const parsedData = parseText(text);
+        ocrResult.textContent = JSON.stringify(parsedData, null, 2);
+
+        // Save the extracted data
+        saveData("extractedData", parsedData);
+        statusMessage.textContent = 'Extracted data saved!';
+        setTimeout(() => { statusMessage.textContent = ''; }, 3000);
+
+      }).catch(err => {
+        console.error(err);
+        ocrStatus.textContent = 'Error during text extraction.';
+      });
+    });
+  }
 });
